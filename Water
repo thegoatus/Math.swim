@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Portal</title>
+<style>
+body { font-family: Arial; margin:0; background:#eef2f7; }
+header { background:#1a3c6e; color:white; padding:15px; text-align:center; }
+nav { background:#2d5aa7; padding:10px; text-align:center; }
+nav button { margin:5px; padding:10px; border:none; background:white; cursor:pointer; }
+section { display:none; padding:20px; }
+#home { display:block; }
+#gamesGrid button {
+    width:60px; height:60px; margin:5px;
+    background:#1a3c6e; color:white; border:none;
+    cursor:pointer;
+}
+canvas { background:black; display:block; margin:auto; }
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Springfield Middle School</h1>
+<p>Student Learning Portal</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('grades')">Grades</button>
+<button onclick="show('schedule')">Schedule</button>
+<button onclick="show('tools')">Student Tools</button>
+</nav>
+
+<section id="home">
+<h2>Welcome</h2>
+<p>Stay on track with your assignments.</p>
+</section>
+
+<section id="grades">
+<h2>Grades</h2>
+<ul>
+<li>Math: A</li>
+<li>Science: B+</li>
+<li>History: A-</li>
+<li>English: A</li>
+</ul>
+</section>
+
+<section id="schedule">
+<h2>Schedule</h2>
+<ul>
+<li>Math</li>
+<li>Science</li>
+<li>English</li>
+<li>History</li>
+</ul>
+</section>
+
+<section id="tools">
+<h2>Study Tools</h2>
+<p>Enter access code:</p>
+<input type="password" id="code">
+<button onclick="unlock()">Enter</button>
+
+<div id="games" style="display:none;">
+<h3>🎮 Game Hub (100 Games)</h3>
+
+<div id="gamesGrid"></div>
+
+<canvas id="gameCanvas" width="400" height="400"></canvas>
+
+</div>
+</section>
+
+<script>
+function show(page){
+document.querySelectorAll("section").forEach(s=>s.style.display="none");
+document.getElementById(page).style.display="block";
+}
+
+function unlock(){
+if(document.getElementById("code").value==="1234"){
+document.getElementById("games").style.display="block";
+}
+else{ alert("Wrong code"); }
+}
+
+// CREATE 100 GAME BUTTONS
+let grid=document.getElementById("gamesGrid");
+for(let i=1;i<=100;i++){
+let btn=document.createElement("button");
+btn.innerText=i;
+btn.onclick=()=>startGame(i);
+grid.appendChild(btn);
+}
+
+// SIMPLE GAME ENGINE (changes style per number)
+let ctx=document.getElementById("gameCanvas").getContext("2d");
+
+function startGame(type){
+let x=200,y=200,dx=2+type%3,dy=2+type%4;
+
+function loop(){
+ctx.clearRect(0,0,400,400);
+
+// change color per game
+ctx.fillStyle=`hsl(${type*30},70%,50%)`;
+
+// different behaviors
+if(type%3===0){ x+=dx; y+=dy; }
+if(type%3===1){ x+=dx; y=Math.sin(x/20)*100+200; }
+if(type%3===2){ x+=Math.cos(y/20)*5; y+=dy; }
+
+// bounce
+if(x<0||x>390) dx*=-1;
+if(y<0||y>390) dy*=-1;
+
+ctx.fillRect(x,y,10,10);
+
+requestAnimationFrame(loop);
+}
+loop();
+}
+</script>
+
+</body>
+</html>
